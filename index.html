@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <title>Gifador</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
-/* Layout: coluna única; faixa de filme no topo, ajustes em grade, lista de vídeos com progresso por linha. */
 :root{
   --bg:#f2f3f6;
   --surface:#ffffff;
@@ -192,7 +192,6 @@ function fmtSize(b){
 }
 function fmtDur(s){return s.toLocaleString('pt-BR',{maximumFractionDigits:1})+' s'}
 
-/* ---------- vídeo ---------- */
 function loadVideo(file){
   return new Promise(function(res,rej){
     var v=document.createElement('video');
@@ -213,7 +212,6 @@ function seek(v,t){
   });
 }
 
-/* ---------- paleta (median cut sobre histograma 5 bits) ---------- */
 function buildPalette(samples,step){
   var N=32768,cnt=new Uint32Array(N),sr=new Float64Array(N),sg=new Float64Array(N),sb=new Float64Array(N);
   samples.forEach(function(d){
@@ -273,7 +271,6 @@ function makeNearest(pal,n){
   };
 }
 
-/* ---------- quadro -> índices ---------- */
 function quantFrame(rgba,w,h,ref,useRef,thr,dither,pal,nearest,idx){
   var e0=new Float32Array((w+2)*3),e1=new Float32Array((w+2)*3),t;
   var minX=w,minY=h,maxX=-1,maxY=-1;
@@ -308,7 +305,6 @@ function quantFrame(rgba,w,h,ref,useRef,thr,dither,pal,nearest,idx){
   return {minX:minX,minY:minY,maxX:maxX,maxY:maxY};
 }
 
-/* ---------- LZW do GIF ---------- */
 function lzw(px,n){
   var buf=new Uint8Array((n*3>>1)+4096),bp=0,cur=0,nb=0,TS=8209;
   var keys=new Int32Array(TS),vals=new Uint16Array(TS),bits=9,maxc=511,next=258;
@@ -343,7 +339,6 @@ function subBlocks(data){
   return out;
 }
 
-/* ---------- conversão ---------- */
 function crc32Parts(parts){
   var tbl=crc32Parts.t;
   if(!tbl){
@@ -417,7 +412,6 @@ async function convert(it,opt,onProg){
   return {blob:new Blob(parts,{type:'image/gif'}),w:w,h:h,frames:frames,size:size,crc:crc};
 }
 
-/* ---------- zip (sem compressão) ---------- */
 function makeZip(files){
   var enc=new TextEncoder(),parts=[],cd=[],off=0;
   files.forEach(function(f){
@@ -440,7 +434,6 @@ function makeZip(files){
   return new Blob(parts.concat(cd,[e.buffer]),{type:'application/zip'});
 }
 
-/* ---------- salvar ---------- */
 async function saveFile(filename,blob){
   var d=await getDl();
   if(d){
@@ -463,7 +456,6 @@ function toast(msg){
   toastTimer=setTimeout(function(){n.style.color=''},5000);
 }
 
-/* ---------- interface ---------- */
 function opts(){
   return {
     width:parseInt($('#s-width').value,10)||0,
