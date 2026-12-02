@@ -52,15 +52,23 @@ h1 .gif i:nth-child(2){animation-delay:.18s}
 h1 .gif i:nth-child(3){animation-delay:.36s}
 @keyframes wave{0%,60%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-.09em) rotate(-3deg)}}
 .lead{color:var(--muted);margin:0;max-width:60ch}
-.drop{display:grid;place-items:center;gap:6px;text-align:center;padding:34px 16px;border:2px dashed var(--line);
+.drop{display:grid;place-items:center;gap:6px;text-align:center;padding:24px 16px;border:2px dashed var(--line);
   border-radius:10px;background:var(--surface);cursor:pointer;transition:border-color .15s,background .15s}
 .drop:hover,.drop.over,.drop:focus-within{border-color:var(--accent)}
 .drop.over{background:var(--sunken)}
 .drop strong{font:600 18px var(--font-display)}
 .drop small{color:var(--muted)}
 .drop input,.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
-.panel{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
-.panel h2{font:600 12px var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+.panel{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.panel[open]{border-color:var(--fg)}
+.panel summary{list-style:none;display:flex;align-items:baseline;gap:12px;padding:14px 16px;cursor:pointer;border-radius:10px}
+.panel summary::-webkit-details-marker{display:none}
+.panel summary::after{content:"";margin-left:auto;align-self:center;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s}
+.panel[open] summary::after{transform:rotate(-135deg)}
+.panel summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ptitle{font:600 16px var(--font-display)}
+.pdesc{font-size:13px;color:var(--muted)}
+.pbody{padding:2px 16px 16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
 .field{display:grid;gap:5px;min-width:0}
 .field label{font-size:13px;color:var(--muted)}
@@ -118,18 +126,19 @@ button.quiet{border-color:transparent;background:transparent;color:var(--muted);
 <div class="strip" aria-hidden="true"></div>
 <div class="wrap">
 <header>
-  <h1>Vídeo em <span class="gif" aria-label="GIF"><i aria-hidden="true">G</i><i aria-hidden="true">I</i><i aria-hidden="true">F</i></span>, sem perder qualidade</h1>
-  <p class="lead">Arraste seus vídeos, escolha a resolução e baixe os GIFs. Também dá para otimizar GIFs que você já tem. Tudo roda no seu navegador, então nada é enviado para lugar nenhum.</p>
+  <h1>Vídeos e imagens em <span class="gif" aria-label="GIF"><i aria-hidden="true">G</i><i aria-hidden="true">I</i><i aria-hidden="true">F</i></span> em alta qualidade</h1>
+  <p class="lead">Converta vídeos, junte imagens e otimize GIFs. Tudo roda no seu navegador, então nada é enviado para lugar nenhum.</p>
 </header>
 
 <label class="drop" id="drop">
-  <input type="file" id="file" accept="video/*,image/gif,.gif,.mp4,.mov,.webm,.mkv,.m4v" multiple>
-  <strong>Solte vídeos ou GIFs aqui, ou clique para escolher</strong>
-  <small>Vídeos (MP4, MOV, WebM) viram GIF. GIFs entram direto para otimização.</small>
+  <input type="file" id="file" accept="video/*,image/*,.gif,.mp4,.mov,.webm,.mkv,.m4v" multiple>
+  <strong>Solte vídeos, imagens ou GIFs aqui, ou clique para escolher</strong>
+  <small>Vídeos viram GIF. Várias imagens viram um GIF animado. GIFs entram direto para otimização.</small>
 </label>
 
-<section class="panel" aria-label="Ajustes da conversão">
-  <h2>Vídeo para GIF</h2>
+<details class="panel" id="p-video" open>
+  <summary><span class="ptitle">Vídeo para GIF</span><span class="pdesc">Converta vídeos em GIF</span></summary>
+  <div class="pbody">
   <div class="grid">
     <div class="field"><label for="s-width">Largura</label>
       <select id="s-width">
@@ -161,10 +170,42 @@ button.quiet{border-color:transparent;background:transparent;color:var(--muted);
     <label><input type="checkbox" id="s-dither" checked aria-describedby="tip-dither"> Suavizar degradês (dithering) <span class="q" aria-hidden="true">?</span><span class="tip" id="tip-dither" role="tooltip">O GIF só tem 256 cores. O dithering mistura pontinhos de cores vizinhas para simular os tons que faltam, evitando faixas nos degradês e sombras. O arquivo fica um pouco maior.</span></label>
     <label><input type="checkbox" id="s-loop" checked> Repetir em loop</label>
   </div>
-</section>
+  </div>
+</details>
 
-<section class="panel" aria-label="Otimizar GIF">
-  <h2>Otimizar GIF</h2>
+<details class="panel" id="p-images">
+  <summary><span class="ptitle">Imagens para GIF</span><span class="pdesc">Junte várias imagens em um GIF animado</span></summary>
+  <div class="pbody">
+  <div class="grid">
+    <div class="field"><label for="i-secs">Tempo por imagem (s)</label>
+      <input type="number" id="i-secs" min="0.02" step="0.1" value="0.5"></div>
+    <div class="field"><label for="i-width">Largura</label>
+      <select id="i-width">
+        <option value="0" selected>Da primeira imagem</option>
+        <option value="1080">1080 px</option>
+        <option value="720">720 px</option>
+        <option value="480">480 px</option>
+        <option value="320">320 px</option>
+      </select></div>
+    <div class="field"><label for="i-fit">Ajuste</label>
+      <select id="i-fit">
+        <option value="contain" selected>Mostrar inteira (bordas brancas)</option>
+        <option value="cover">Cortar para preencher</option>
+      </select></div>
+  </div>
+  <div class="checks">
+    <label><input type="checkbox" id="i-rev"> Inverter a ordem</label>
+  </div>
+  <p class="hint">As imagens entram em ordem alfabética pelo nome (foto2 vem antes de foto10). O quadro tem o tamanho da primeira imagem. Fidelidade, dithering e loop vêm do painel Vídeo para GIF.</p>
+  <div class="optrow">
+    <label class="filebtn">Escolher imagens<input type="file" id="imgFile" accept="image/*" multiple></label>
+  </div>
+  </div>
+</details>
+
+<details class="panel" id="p-opt">
+  <summary><span class="ptitle">Otimizar GIF</span><span class="pdesc">Reduza o tamanho de um GIF</span></summary>
+  <div class="pbody">
   <div class="grid">
     <div class="field"><label for="o-level">Nível</label>
       <select id="o-level">
@@ -184,7 +225,8 @@ button.quiet{border-color:transparent;background:transparent;color:var(--muted);
     <label class="filebtn">Escolher GIFs para otimizar<input type="file" id="gifFile" accept="image/gif,.gif" multiple></label>
     <span class="hint" style="margin:0">Ou use o botão Otimizar GIF em um GIF que você acabou de criar.</span>
   </div>
-</section>
+  </div>
+</details>
 
 <div class="bar">
   <button class="primary" id="convertAll" disabled>Converter tudo</button>
@@ -535,6 +577,28 @@ function makeVideoSource(it,o){
   };
 }
 
+function makeImagesSource(it,o){
+  var bm=it.imgs,bw=bm[0].width,bh=bm[0].height;
+  var w=o.width>0?Math.min(o.width,bw):Math.min(bw,1920),h=Math.max(1,Math.round(w*bh/bw));
+  var cs=Math.max(2,Math.min(65535,Math.round(o.secs*100))),order=[],plan=[];
+  for(var i=0;i<bm.length;i++)order.push(i);
+  if(o.reverse)order.reverse();
+  order.forEach(function(i){plan.push({i:i,delay:cs})});
+  var cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  var ctx=cv.getContext('2d',{willReadFrequently:true});
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  return {
+    w:w,h:h,plan:plan,
+    get:async function(i){
+      var b=bm[i],k=o.fit==='cover'?Math.max(w/b.width,h/b.height):Math.min(w/b.width,h/b.height);
+      var dw=b.width*k,dh=b.height*k;
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+      ctx.drawImage(b,(w-dw)/2,(h-dh)/2,dw,dh);
+      return ctx.getImageData(0,0,w,h).data;
+    }
+  };
+}
+
 function crc32Parts(parts){
   var tbl=crc32Parts.t;
   if(!tbl){
@@ -611,6 +675,10 @@ function convertVideo(it,o,onProg){
   var src=makeVideoSource(it,o);
   return encodeFrames(src,{thr:o.thr,dither:o.dither,loop:o.loop,colors:256},it,onProg);
 }
+function convertImages(it,o,onProg){
+  var src=makeImagesSource(it,imgOpts());
+  return encodeFrames(src,{thr:o.thr,dither:o.dither,loop:o.loop,colors:256},it,onProg);
+}
 async function optimizeGif(it,o,onProg){
   var buf=it.kind==='gif'?it.gifBuf:new Uint8Array(await it.out.blob.arrayBuffer());
   var g=parseGif(buf),L=LEVELS[o.level];
@@ -672,6 +740,14 @@ function convOpts(){
     loop:$('#s-loop').checked
   };
 }
+function imgOpts(){
+  return {
+    secs:Math.max(0.02,parseFloat($('#i-secs').value)||0.5),
+    width:parseInt($('#i-width').value,10)||0,
+    fit:$('#i-fit').value,
+    reverse:$('#i-rev').checked
+  };
+}
 function optOpts(){
   return {level:$('#o-level').value,scale:parseFloat($('#o-scale').value)||1};
 }
@@ -689,7 +765,7 @@ function setGifUrl(it){
 function buildRow(it){
   var box=el('div','item'),row=el('div','row'),th=el('img','thumb');th.alt='';
   var info=el('div'),name=el('div','name',it.name);
-  name.append(el('span','badge',it.kind==='gif'?'GIF':'vídeo'));
+  name.append(el('span','badge',it.kind==='gif'?'GIF':it.kind==='images'?'imagens':'vídeo'));
   var meta=el('div','meta','Lendo o arquivo...'),status=el('div','status','');
   info.append(name,meta,status);
   row.append(th,info);
@@ -719,6 +795,7 @@ function buildRow(it){
     it.cancel=true;
     if(it.gifUrl)URL.revokeObjectURL(it.gifUrl);
     if(it.video)URL.revokeObjectURL(it.video.src);
+    if(it.imgs)it.imgs.forEach(function(b){b.close()});
     items=items.filter(function(x){return x!==it});
     box.remove();refreshBar();
   };
@@ -729,12 +806,13 @@ function updateRow(it){
   var u=it.ui;if(!u)return;
   var working=it.status==='working',ok=it.status!=='loading'&&it.status!=='error';
   if(it.kind==='video'&&it.video)u.meta.textContent=it.vw+'×'+it.vh+' · '+fmtDur(it.dur)+' · '+fmtSize(it.file.size);
+  if(it.kind==='images'&&it.imgs)u.meta.textContent=it.imgs.length+' imagens · '+it.imgs[0].width+'×'+it.imgs[0].height+' (primeira) · '+fmtSize(it.totalSize);
   if(it.kind==='gif'&&it.gifInfo)u.meta.textContent=it.gifInfo.w+'×'+it.gifInfo.h+' · '+it.gifInfo.frames+' quadros · '+fmtDur(it.gifInfo.dur)+' · '+fmtSize(it.file.size);
   if(it.thumb)u.th.src=it.thumb;
-  u.bConv.hidden=it.kind!=='video'||!ok;
+  u.bConv.hidden=it.kind==='gif'||!ok;
   u.bConv.disabled=working||running;
   u.bConv.textContent=it.out?'Converter de novo':'Converter';
-  u.bOpt.hidden=!ok||(it.kind==='video'&&!it.out);
+  u.bOpt.hidden=!ok||(it.kind!=='gif'&&!it.out);
   u.bOpt.disabled=working||running;
   u.bOpt.textContent=it.kind==='gif'?(it.opt?'Otimizar de novo':'Otimizar'):(it.opt?'Otimizar de novo':'Otimizar GIF');
   u.bDown.hidden=!it.out;
@@ -744,7 +822,7 @@ function updateRow(it){
   u.status.className='status';
   if(it.status==='error'){u.status.textContent=it.err;u.status.classList.add('bad')}
   else if(working){u.status.textContent=it.msg||''}
-  else if(it.kind==='video'&&it.out){
+  else if(it.kind!=='gif'&&it.out){
     u.status.textContent='GIF pronto: '+fmtSize(it.out.size)+' · '+it.out.w+'×'+it.out.h+' · '+it.out.frames+' quadros · levou '+fmtTime(it.out.took);
     u.status.classList.add('ok');
   }else if(it.kind==='gif'&&ok){
@@ -766,7 +844,7 @@ function updateRow(it){
 }
 
 function refreshBar(){
-  var canConv=items.some(function(i){return i.kind==='video'&&i.status==='ready'});
+  var canConv=items.some(function(i){return i.kind!=='gif'&&i.status==='ready'});
   var canOpt=items.some(function(i){return i.status==='ready'&&(i.kind==='gif'||i.out)});
   var done=items.some(function(i){return best(i)});
   $('#convertAll').disabled=running||!canConv;
@@ -790,6 +868,20 @@ async function prepareVideo(it){
   }catch(e){it.status='error';it.err=e.message||'Falha ao abrir o vídeo.'}
   refreshBar();
 }
+async function prepareImages(it){
+  try{
+    var arr=[];
+    for(var k=0;k<it.files.length;k++)arr.push(await createImageBitmap(it.files[k]));
+    it.imgs=arr;
+    var b=arr[0],c=document.createElement('canvas');
+    c.width=176;c.height=Math.max(1,Math.round(176*b.height/b.width));
+    var cx=c.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,c.width,c.height);
+    cx.drawImage(b,0,0,c.width,c.height);
+    it.thumb=c.toDataURL('image/jpeg',0.7);
+    it.status='ready';
+  }catch(e){it.status='error';it.err='Não consegui abrir uma das imagens. Use PNG, JPG ou WebP.'}
+  refreshBar();
+}
 async function prepareGif(it){
   try{
     it.gifBuf=new Uint8Array(await it.file.arrayBuffer());
@@ -806,16 +898,30 @@ async function prepareGif(it){
   refreshBar();
 }
 
+function openCard(id){var c=$('#'+id);if(c)c.open=true}
 function addFiles(list){
+  var imgs=[];
   Array.prototype.forEach.call(list,function(f){
     var isGif=f.type==='image/gif'||/\.gif$/i.test(f.name);
     var isVid=/^video\//.test(f.type)||/\.(mp4|mov|webm|mkv|m4v)$/i.test(f.name);
+    var isImg=!isGif&&(/^image\//.test(f.type)||/\.(png|jpe?g|webp|bmp|avif)$/i.test(f.name));
+    if(isImg){imgs.push(f);return}
     if(!isGif&&!isVid)return;
     var it={id:nextId++,file:f,name:f.name,kind:isGif?'gif':'video',status:'loading'};
     items.push(it);
     $('#list').append(buildRow(it));
+    openCard(isGif?'p-opt':'p-video');
     if(isGif)prepareGif(it);else prepareVideo(it);
   });
+  if(imgs.length){
+    imgs.sort(function(a,b){return a.name.localeCompare(b.name,undefined,{numeric:true})});
+    var total=0;imgs.forEach(function(f){total+=f.size});
+    var it2={id:nextId++,files:imgs,totalSize:total,name:'sequencia-'+imgs.length+'-imagens',kind:'images',status:'loading'};
+    items.push(it2);
+    openCard('p-images');
+    $('#list').append(buildRow(it2));
+    prepareImages(it2);
+  }
   refreshBar();
 }
 
@@ -826,7 +932,7 @@ async function runQueue(jobs){
   for(var k=0;k<jobs.length;k++){
     var it=jobs[k].it,job=jobs[k].job;
     if(items.indexOf(it)<0)continue;
-    if(job==='convert'&&!it.video)continue;
+    if(job==='convert'&&!(it.video||it.imgs))continue;
     it.status='working';it.cancel=false;it.msg='Calculando o tempo restante...';it.t2=0;
     var t0=performance.now();
     it.ui.prev.hidden=true;it.ui.bView.textContent='Ver GIF';
@@ -844,7 +950,7 @@ async function runQueue(jobs){
       it.msg=msg;it.ui.status.textContent=msg;
     };
     try{
-      if(job==='convert')it.out=await convertVideo(it,co,prog);
+      if(job==='convert')it.out=await (it.kind==='images'?convertImages(it,co,prog):convertVideo(it,co,prog));
       else it.opt=await optimizeGif(it,oo,prog);
       setGifUrl(it);
       it.status='ready';
@@ -861,12 +967,13 @@ async function runQueue(jobs){
 
 $('#file').addEventListener('change',function(e){addFiles(e.target.files);e.target.value=''});
 $('#gifFile').addEventListener('change',function(e){addFiles(e.target.files);e.target.value=''});
+$('#imgFile').addEventListener('change',function(e){addFiles(e.target.files);e.target.value=''});
 var drop=$('#drop');
 ['dragenter','dragover'].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.add('over')})});
 ['dragleave','drop'].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.remove('over')})});
 drop.addEventListener('drop',function(e){if(e.dataTransfer&&e.dataTransfer.files)addFiles(e.dataTransfer.files)});
 $('#convertAll').onclick=function(){
-  runQueue(items.filter(function(i){return i.kind==='video'&&i.status==='ready'}).map(function(i){return {it:i,job:'convert'}}));
+  runQueue(items.filter(function(i){return i.kind!=='gif'&&i.status==='ready'}).map(function(i){return {it:i,job:'convert'}}));
 };
 $('#optAll').onclick=function(){
   runQueue(items.filter(function(i){return i.status==='ready'&&(i.kind==='gif'||i.out)}).map(function(i){return {it:i,job:'optimize'}}));
@@ -885,6 +992,8 @@ $('#zipAll').onclick=function(){
 $('#clear').onclick=function(){
   items.slice().forEach(function(it){it.ui.bRem.onclick()});
 };
+var cards=[].slice.call(document.querySelectorAll('details.panel'));
+cards.forEach(function(c){c.addEventListener('toggle',function(){if(c.open)cards.forEach(function(o){if(o!==c)o.open=false})})});
 $('#o-level').addEventListener('change',function(){$('#o-hint').textContent=LEVEL_HINTS[$('#o-level').value]});
 $('#o-hint').textContent=LEVEL_HINTS[$('#o-level').value];
 window.__gifador={items:function(){return items},addFiles:addFiles};
