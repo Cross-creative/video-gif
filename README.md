@@ -1,12 +1,13 @@
-# Video para GIF
+# Gifador
 
 Converte vídeos em GIFs de alta qualidade direto no navegador. Nada é enviado para servidor nenhum.
 
 ## Como usar
 
-1. Arraste um ou mais vídeos (MP4, MOV, WebM) para a página.
-2. Escolha largura, fps e fidelidade.
+1. Arraste vídeos (MP4, MOV, WebM), várias imagens (PNG, JPG, WebP) ou GIFs para a página.
+2. Escolha largura, fps e fidelidade. Para imagens, defina o tempo por imagem.
 3. Clique em **Converter** e baixe o GIF, ou use **Baixar tudo (.zip)**.
+4. Use **Otimizar GIF** para reduzir o tamanho e ver o antes e depois.
 
 ## Como funciona
 
